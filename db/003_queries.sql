@@ -67,3 +67,8 @@ order by [count] desc;
 -- Query 10: Total cost of the entire asset inventory
 select count(id) as total_assets, sum(cost) as total_cost, avg(cost) as average_cost, min(cost) as cheapeset, max(cost) as most_expensive
 from dbo.Assets;
+
+-- ================================================================
+-- QUERIES 11–22: JOINs, HAVING, subqueries, advanced analysis
+-- ================================================================
+
