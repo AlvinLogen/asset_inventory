@@ -1,0 +1,27 @@
+{
+  "name": "6.asset_inventory",
+  "version": "1.0.0",
+  "description": "Asset inventory database + Node.js CLI",
+  "main": "index.js",
+  "scripts": {
+    "list": "node src/list-assets.js",
+    "report": "node src/asset-report.js",
+    "assign": "node src/assign-asset.js"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/AlvinLogen/asset_inventory.git"
+  },
+  "keywords": [],
+  "author": "Alvin Logenstein",
+  "license": "ISC",
+  "type": "commonjs",
+  "bugs": {
+    "url": "https://github.com/AlvinLogen/asset_inventory/issues"
+  },
+  "homepage": "https://github.com/AlvinLogen/asset_inventory#readme",
+  "dependencies": {
+    "dotenv": "^17.4.2",
+    "mssql": "^12.5.5"
+  }
+}
