@@ -6,7 +6,8 @@
   "scripts": {
     "list": "node src/list-assets.js",
     "report": "node src/asset-report.js",
-    "assign": "node src/assign-asset.js"
+    "assign": "node src/assign-asset.js",
+    "search": "node src/search-assets.js"
   },
   "repository": {
     "type": "git",

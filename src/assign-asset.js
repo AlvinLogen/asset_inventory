@@ -22,6 +22,7 @@ async function assignAsset() {
   await transaction.begin();
 
   try {
+    
     // 1: check the asset exists and is available
     const check = new sql.Request(transaction);
     check.input("asset_id", sql.Int, assetId);
