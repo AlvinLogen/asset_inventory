@@ -45,7 +45,7 @@ async function handleGetAssetById(req, res, id) {
 
   try {
     const pool = await getPool();
-    const result = await pool.request.input("id", assetId).query(`
+    const result = await pool.request().input("id", assetId).query(`
       select id, name, type, serial_number, purchase_date, cost, status from dbo.assets where id = @id
       `);
 
