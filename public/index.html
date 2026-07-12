@@ -1,1 +1,99 @@
-<!--index.html - the single page-->
+<!doctype html>
+<html lang="en" data-theme="">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Asset Inventory - Web View</title>
+    <script>
+      (function () {
+        const saved = localStorage.getItem("theme");
+        const prefersDark = window.matchMedia(
+          "(prefers-color-scheme: dark)",
+        ).matches;
+        document.documentElement.dataset.theme =
+          saved || (prefersDark ? "dark" : "light");
+      })();
+    </script>
+    <link rel="stylesheet" href="css/tokens.css" />
+    <script src="https://cdn.tailwindcss.com"></script>
+  </head>
+  <body>
+    <a href="#main" class="skip-link">Skip to content</a>
+    <header role="banner" class="flex items-center justify-between mb-6">
+      <h1 class="text-2xl font-bold">Asset Inventory</h1>
+      <button id="theme-toggle" type="button" aria-pressed="false">
+        Toggle Theme
+      </button>
+    </header>
+
+    <main id="main" role="main" class="max-w-5xl mx-auto">
+      <section
+        aria-labelledby="controls-heading"
+        class="flex flex-wrap items-end gap-4 mb-4"
+      >
+        <h2 id="controls-heading" class="sr-only">Filter and search assets</h2>
+
+        <div class="flex flex-col gap-1">
+          <label for="search">Search by name</label>
+          <input
+            id="search"
+            type="search"
+            autocomplete="off"
+            class="px-2 py-1 rounded"
+            placeholder="Type to filter..."
+          />
+        </div>
+
+        <div class="flex flex-col gap-1">
+          <label for="type-filter">Filter by type</label>
+          <select name="type-filter" id="type-filter" class="px-2 py-1 rounded">
+            <option value="">All types</option>
+          </select>
+        </div>
+
+        <p
+          id="result-count"
+          aria-live="polite"
+          role="status"
+          class="ml-auto"
+        ></p>
+      </section>
+
+      <section aria-labelledby="table-heading">
+        <h2 id="table-heading" class="sr-only">Asset List</h2>
+        <div id="status" role="status" aria-live="polite"></div>
+        <table id="asset-table">
+          <thead>
+            <tr>
+              <th scope="col">
+                <button type="button" data-sort="name">Name</button>
+              </th>
+              <th scope="col">
+                <button type="button" data-sort="type">Type</button>
+              </th>
+              <th scope="col">
+                <button type="button" data-sort="cost">Cost</button>
+              </th>
+              <th scope="col">
+                <button type="button" data-sort="purchase_date">
+                  Purchased
+                </button>
+              </th>
+              <th scope="col">
+                <button type="button" data-sort="status">Status</button>
+              </th>
+            </tr>
+          </thead>
+          <tbody id="asset-tbody"></tbody>
+        </table>
+      </section>
+    </main>
+
+    <footer role="contentinfo" class="max-w-5xl mx-auto mt-8">
+      <p>Asset Inventory Web View</p>
+      <p>&copy; Alvin Logenstein <span id="footer-year"></span></p>
+    </footer>
+
+    <script type="module" src="js/app.js"></script>
+  </body>
+</html>
