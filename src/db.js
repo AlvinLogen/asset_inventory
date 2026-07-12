@@ -1,13 +1,7 @@
 "use strict";
 
-// Single pool shared across all CLI scripts
-
-const sql = require("mssql");
 require("dotenv").config();
-
-// =================================================================
-// Connection configuration - values from .env
-// =================================================================
+const sql = require("mssql");
 
 const config = {
   server: process.env.DB_SERVER,
@@ -29,20 +23,12 @@ const config = {
 
 let pool = null; // Module-level: one pool per process
 
-// =================================================================
-// getPool - returns the pool, creating on first call
-// =================================================================
-
 async function getPool() {
   if (!pool) {
     pool = await new sql.ConnectionPool(config).connect();
   }
   return pool;
 }
-
-// =================================================================
-// closePool - drain and close the pool before process.exit()
-// =================================================================
 
 async function closePool() {
   if (pool) {
@@ -52,4 +38,3 @@ async function closePool() {
 }
 
 module.exports = { getPool, closePool, sql };
-
