@@ -1,4 +1,4 @@
-const currencyFormatter = new Intl.NumberFormat("en-GB", {
+const currencyFormatter = new Intl.NumberFormat("en-ZA", {
   style: "currency",
   currency: "ZAR",
 });
@@ -34,7 +34,7 @@ export function filterAssets(assets, { search = "", type = "" } = {}) {
   return assets.filter((asset) => {
     const matchesName =
       needle === "" || asset.name.toLowerCase().includes(needle);
-    const matchesType = needle === "" || asset.type === type;
+    const matchesType = type === "" || asset.type === type;
     return matchesName && matchesType;
   });
 }

@@ -106,4 +106,47 @@ function applyView() {
   updateResultCount(sorted.length);
 }
 
+// --- Interaction wiring ---------------------------------------------
+const sortButtons = document.querySelectorAll("th button[data-sort]");
+
+for (const button of sortButtons) {
+  button.addEventListener("click", () => {
+    const key = button.dataset.sort;
+
+    if (sortState.key === key) {
+      sortState.direction = sortState.direction === "asc" ? "desc" : "asc";
+    } else {
+      sortState.key = key;
+      sortState.direction = "asc";
+    }
+
+    updateSortIndicators();
+    applyView();
+  });
+}
+
+function updateSortIndicators() {
+  for (const button of sortButtons) {
+    if (button.dataset.sort === sortState.key) {
+      button.dataset.direction = sortState.direction === "asc" ? "▲" : "▼";
+      button.setAttribute(
+        "aria-sort",
+        sortState.direction === "asc" ? "ascending" : "descending",
+      );
+    } else {
+      button.dataset.direction = "";
+      button.removeAttribute("aria-sort");
+    }
+  }
+}
+
+// Search: debounce so we re-render after typing pauses, not on every keystroke.
+let debounceTimer;
+searchInput.addEventListener("input", () => {
+  clearTimeout(debounceTimer);
+  debounceTimer = setTimeout(applyView, 200);
+});
+
+typeFilter.addEventListener("change", applyView);
+
 loadAssets();
