@@ -78,6 +78,19 @@ body {
   border: 0;
 }
 
+input,
+select {
+  background: var(--color-surface);
+  color: var(--color-text);
+  border: 1px solid var(--color-border);
+  padding: 0.375rem 0.5rem;
+  border-radius: var(--radius-card);
+}
+
+input::placeholder {
+  color: var(--color-text-muted);
+}
+
 table {
   width: 100%;
   border-collapse: collapse;

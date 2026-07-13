@@ -1,2 +1,109 @@
 // app.js - fetch + render + interactivity
+import {
+  formatCost,
+  formatDate,
+  sortComparator,
+  filterAssets,
+} from "./helpers.js";
+
 document.getElementById("footer-year").textContent = new Date().getFullYear();
+
+// --- Module state ---------------------------------------------------
+let allAssets = [];
+let sortState = { key: "name", direction: "asc" };
+
+// --- DOM references -------------------------------------------------
+const tbody = document.getElementById("asset-tbody");
+const statusEl = document.getElementById("status");
+const resultCountEl = document.getElementById("result-count");
+const searchInput = document.getElementById("search");
+const typeFilter = document.getElementById("type-filter");
+
+// --- Rendering ------------------------------------------------------
+function renderRows(assets) {
+  tbody.replaceChildren();
+
+  if (assets.length === 0) {
+    const row = document.createElement("tr");
+    const cell = document.createElement("td");
+
+    cell.colSpan = 5;
+    cell.textContent = "No assets match your filters.";
+    row.appendChild(cell);
+    tbody.appendChild(row);
+    return;
+  }
+
+  for (const asset of assets) {
+    const row = document.createElement("tr");
+
+    const nameCell = document.createElement("td");
+    nameCell.textContent = asset.name;
+
+    const typeCell = document.createElement("td");
+    typeCell.textContent = asset.type;
+
+    const costCell = document.createElement("td");
+    costCell.textContent = formatCost(asset.cost);
+
+    const dateCell = document.createElement("td");
+    dateCell.textContent = formatDate(asset.purchase_date);
+
+    const statusCell = document.createElement("td");
+    statusCell.textContent = asset.status;
+
+    row.append(nameCell, typeCell, costCell, dateCell, statusCell);
+    tbody.appendChild(row);
+  }
+}
+
+function updateResultCount(count) {
+  resultCountEl.textContent = `${count} asset${count === 1 ? "" : "s"} shown`;
+}
+
+// --- Initial load ---------------------------------------------------
+async function loadAssets() {
+  statusEl.textContent = "Loading assets...";
+
+  try {
+    const response = await fetch("/api/assets");
+
+    if (!response.ok) {
+      throw new Error(`Server responded ${response.status}`);
+    }
+
+    allAssets = await response.json();
+    statusEl.textContent = "";
+    populateTypeFilter(allAssets);
+    applyView();
+  } catch (error) {
+    console.error(error);
+    statusEl.textContent = "Could not load assets. Is the server running?";
+  }
+}
+
+function populateTypeFilter(assets) {
+  const types = [...new Set(assets.map((a) => a.type))].sort();
+  for (const type of types) {
+    const option = document.createElement("option");
+    option.value = type;
+    option.textContent = type;
+    typeFilter.appendChild(option);
+  }
+}
+
+// applyView = filter, then sort, then render.
+function applyView() {
+  const filtered = filterAssets(allAssets, {
+    search: searchInput.value,
+    type: typeFilter.value,
+  });
+
+  const sorted = [...filtered].sort(
+    sortComparator(sortState.key, sortState.direction),
+  );
+  renderRows(sorted);
+  updateResultCount(sorted.length);
+}
+
+loadAssets();
