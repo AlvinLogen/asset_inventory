@@ -8,6 +8,19 @@ import {
 
 document.getElementById("footer-year").textContent = new Date().getFullYear();
 
+// --- Observer: Scroll-reveal animation (mobile cards) ---------------
+const revealObserver = new IntersectionObserver(
+  (entries, oberserver) => {
+    for (const entry of entries) {
+      if (entry.isIntersecting) {
+        entry.target.classList.add("is-visible");
+        oberserver.unobserve(entry.target);
+      }
+    }
+  },
+  { threshold: 0.1 },
+);
+
 // --- Module state ---------------------------------------------------
 let allAssets = [];
 let sortState = { key: "name", direction: "asc" };
@@ -39,21 +52,27 @@ function renderRows(assets) {
 
     const nameCell = document.createElement("td");
     nameCell.textContent = asset.name;
+    nameCell.dataset.label = "Name";
 
     const typeCell = document.createElement("td");
     typeCell.textContent = asset.type;
+    typeCell.dataset.label = "Type";
 
     const costCell = document.createElement("td");
     costCell.textContent = formatCost(asset.cost);
+    costCell.dataset.label = "Cost";
 
     const dateCell = document.createElement("td");
     dateCell.textContent = formatDate(asset.purchase_date);
+    dateCell.dataset.label = "Purchased";
 
     const statusCell = document.createElement("td");
     statusCell.textContent = asset.status;
+    statusCell.dataset.label = "Status";
 
     row.append(nameCell, typeCell, costCell, dateCell, statusCell);
     tbody.appendChild(row);
+    revealObserver.observe(row); // fade this card in when it scrolls into view
   }
 }
 
@@ -148,5 +167,23 @@ searchInput.addEventListener("input", () => {
 });
 
 typeFilter.addEventListener("change", applyView);
+
+// --- Theme toggle ---------------------------------------------------
+const themeToggle = document.getElementById("theme-toggle");
+
+function syncTogglePressedState() {
+  const isDark = document.documentElement.dataset.theme === "dark";
+  themeToggle.setAttribute("aria-pressed", String(isDark));
+}
+
+syncTogglePressedState();
+
+themeToggle.addEventListener("click", () => {
+  const current = document.documentElement.dataset.theme;
+  const next = current === "dark" ? "light" : "dark";
+  document.documentElement.dataset.theme = next;
+  localStorage.setItem("theme", next);
+  syncTogglePressedState();
+});
 
 loadAssets();
