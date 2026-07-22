@@ -31,6 +31,11 @@ const statusEl = document.getElementById("status");
 const resultCountEl = document.getElementById("result-count");
 const searchInput = document.getElementById("search");
 const typeFilter = document.getElementById("type-filter");
+const detailPanel = document.getElementById("detail-panel");
+const detailContent = document.getElementById("detail-content");
+const detailClose = document.getElementById("detail-close");
+
+let lastFocusedRow = null;
 
 // --- Rendering ------------------------------------------------------
 function renderRows(assets) {
@@ -49,6 +54,7 @@ function renderRows(assets) {
 
   for (const asset of assets) {
     const row = document.createElement("tr");
+    row.dataset.id = asset.id;
 
     const nameCell = document.createElement("td");
     nameCell.textContent = asset.name;
@@ -184,6 +190,68 @@ themeToggle.addEventListener("click", () => {
   document.documentElement.dataset.theme = next;
   localStorage.setItem("theme", next);
   syncTogglePressedState();
+});
+
+tbody.addEventListener("click", (event) => {
+  const row = event.target.closest("tr");
+  if (!row || !row.dataset.id) return;
+
+  lastFocusedRow = row;
+  loadDetail(row.dataset.id);
+});
+
+async function loadDetail(id) {
+  detailContent.textContent = "Loading...";
+  detailPanel.hidden = false;
+
+  try {
+    const response = await fetch("/api/assets/" + id);
+
+    if (response.status === 404) {
+      detailContent.textContent = "Asset not found.";
+      return;
+    }
+
+    if (!response.ok) {
+      detailContent.textContent = "Could not load asset details.";
+      return;
+    }
+
+    const asset = await response.json();
+    renderDetail(asset);
+  } catch (err) {
+    console.error(err);
+    detailContent.textContent = "Could not load asset details.";
+  }
+}
+
+function renderDetail(asset) {
+  detailContent.replaceChildren();
+
+  const fields = [
+    ["Name", asset.name],
+    ["Type", asset.type],
+    ["Serial Number", asset.serial_number],
+    ["Purchased", formatDate(asset.purchase_date)],
+    ["Cost", formatCost(asset.cost)],
+    ["Status", asset.status],
+  ];
+
+  for (const [label, value] of fields) {
+    const p = document.createElement("p");
+    const strong = document.createElement("strong");
+    strong.textContent = label + ": ";
+    const span = document.createElement("span");
+    span.textContent = value ?? "-";
+    p.append(strong, span);
+    detailContent.appendChild(p);
+  }
+}
+
+detailClose.addEventListener("click", () => {
+  detailPanel.hidden = true;
+  detailContent.replaceChildren();
+  if (lastFocusedRow) lastFocusedRow.focus();
 });
 
 loadAssets();

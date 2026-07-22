@@ -161,6 +161,56 @@ button:active {
   color: var(--color-text-muted);
 }
 
+/* ---- Detail panel ---- */
+#detail-panel {
+  margin-top: calc(var(--spacing-base) * 1.5);
+  padding: var(--spacing-base);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-card);
+  max-width: 480px;
+}
+
+#detail-panel h2 {
+  margin: 0 0 var(--spacing-base) 0;
+  font-size: 1.1rem;
+  font-weight: 700;
+  color: var(--color-text);
+}
+
+#detail-content p {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.4rem 0;
+  border-bottom: 1px solid var(--color-border);
+  margin: 0;
+}
+
+#detail-content p:last-child {
+  border-bottom: none;
+}
+
+#detail-content strong {
+  color: var(--color-text-muted);
+  font-weight: 600;
+  flex-shrink: 0;
+}
+
+#detail-close {
+  margin-top: var(--spacing-base);
+  background: var(--color-accent);
+  color: var(--color-accent-text);
+  border: none;
+  padding: 0.4rem 1rem;
+  border-radius: var(--radius-card);
+  cursor: pointer;
+}
+
+#detail-close:hover {
+  filter: brightness(1.1);
+}
+
 @media (max-width: 767px) {
   thead {
     /* Hide the header row visually; screen readers still use scope via DOM */
