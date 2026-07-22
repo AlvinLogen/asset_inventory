@@ -10,5 +10,6 @@
     "editor.defaultFormatter": "mtxr.sqltools"
   },
   "editor.tabSize": 2,
-  "files.eol": "\n"
+  "files.eol": "\n",
+  "postman.settings.dotenv-detection-notification-visibility": false
 }
