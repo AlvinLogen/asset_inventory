@@ -55,6 +55,7 @@ function renderRows(assets) {
   for (const asset of assets) {
     const row = document.createElement("tr");
     row.dataset.id = asset.id;
+    row.tabIndex = 0;
 
     const nameCell = document.createElement("td");
     nameCell.textContent = asset.name;
@@ -200,9 +201,19 @@ tbody.addEventListener("click", (event) => {
   loadDetail(row.dataset.id);
 });
 
+tbody.addEventListener("keydown", (event) => {
+  if (event.key !== "Enter" && event.key !== " ") return;
+  const row = event.target.closest("tr[data-id]");
+  if (!row) return;
+  event.preventDefault();
+  lastFocusedRow = row;
+  loadDetail(row.dataset.id);
+});
+
 async function loadDetail(id) {
   detailContent.textContent = "Loading...";
   detailPanel.hidden = false;
+  detailClose.focus();
 
   try {
     const response = await fetch("/api/assets/" + id);
@@ -234,6 +245,7 @@ function renderDetail(asset) {
     ["Serial Number", asset.serial_number],
     ["Purchased", formatDate(asset.purchase_date)],
     ["Cost", formatCost(asset.cost)],
+
     ["Status", asset.status],
   ];
 
