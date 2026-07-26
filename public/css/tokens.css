@@ -211,6 +211,10 @@ button:active {
   filter: brightness(1.1);
 }
 
+#asset-table {
+  min-width: 300px;
+}
+
 @media (max-width: 767px) {
   thead {
     /* Hide the header row visually; screen readers still use scope via DOM */
