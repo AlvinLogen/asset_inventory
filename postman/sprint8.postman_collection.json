@@ -1,0 +1,495 @@
+{
+  "info": {
+    "_postman_id": "sprint8-asset-inventory-api",
+    "name": "Sprint 8 — Asset Inventory API",
+    "description": "Full CRUD collection for assets, employees, and assignments. Each POST/PUT folder contains a valid request and an invalid request for error-case testing.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:3000",
+      "type": "string"
+    }
+  ],
+  "item": [
+    {
+      "name": "Health",
+      "item": [
+        {
+          "name": "GET /health",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/health",
+              "host": ["{{baseUrl}}"],
+              "path": ["health"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Assets",
+      "item": [
+        {
+          "name": "GET /api/v1/assets",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/assets?page=1&limit=20",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "assets"],
+              "query": [
+                { "key": "page", "value": "1" },
+                { "key": "limit", "value": "20" }
+              ]
+            }
+          }
+        },
+        {
+          "name": "GET /api/v1/assets/:id — found",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/assets/1",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "assets", "1"]
+            }
+          }
+        },
+        {
+          "name": "GET /api/v1/assets/:id — 404 not found",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/assets/999999",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "assets", "999999"]
+            }
+          }
+        },
+        {
+          "name": "GET /api/v1/assets/:id — 400 non-integer id",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/assets/abc",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "assets", "abc"]
+            }
+          }
+        },
+        {
+          "name": "POST /api/v1/assets — valid",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Dell XPS 15\",\n  \"type\": \"laptop\",\n  \"serial_number\": \"SN-NEW-001\",\n  \"purchase_date\": \"2026-01-15\",\n  \"cost\": 1499.99,\n  \"status\": \"available\"\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/assets",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "assets"]
+            }
+          }
+        },
+        {
+          "name": "POST /api/v1/assets — 400 missing name",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"type\": \"laptop\",\n  \"cost\": 1499.99\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/assets",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "assets"]
+            }
+          }
+        },
+        {
+          "name": "POST /api/v1/assets — 400 invalid status enum",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Test Asset\",\n  \"type\": \"laptop\",\n  \"status\": \"broken\"\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/assets",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "assets"]
+            }
+          }
+        },
+        {
+          "name": "PUT /api/v1/assets/:id — valid partial update",
+          "request": {
+            "method": "PUT",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Dell XPS 15 Updated\",\n  \"status\": \"retired\"\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/assets/1",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "assets", "1"]
+            }
+          }
+        },
+        {
+          "name": "PUT /api/v1/assets/:id — 404 not found",
+          "request": {
+            "method": "PUT",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Does Not Exist\"\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/assets/999999",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "assets", "999999"]
+            }
+          }
+        },
+        {
+          "name": "DELETE /api/v1/assets/:id — 204 soft delete",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/assets/1",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "assets", "1"]
+            }
+          }
+        },
+        {
+          "name": "DELETE /api/v1/assets/:id — 404 not found",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/assets/999999",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "assets", "999999"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Employees",
+      "item": [
+        {
+          "name": "GET /api/v1/employees",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/employees?page=1&limit=20",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "employees"],
+              "query": [
+                { "key": "page", "value": "1" },
+                { "key": "limit", "value": "20" }
+              ]
+            }
+          }
+        },
+        {
+          "name": "GET /api/v1/employees/:id — found",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/employees/1",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "employees", "1"]
+            }
+          }
+        },
+        {
+          "name": "GET /api/v1/employees/:id — 404 not found",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/employees/999999",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "employees", "999999"]
+            }
+          }
+        },
+        {
+          "name": "GET /api/v1/employees/:id — 400 non-integer id",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/employees/abc",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "employees", "abc"]
+            }
+          }
+        },
+        {
+          "name": "GET /api/v1/employees/:id/assets",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/employees/1/assets?page=1&limit=20",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "employees", "1", "assets"],
+              "query": [
+                { "key": "page", "value": "1" },
+                { "key": "limit", "value": "20" }
+              ]
+            }
+          }
+        },
+        {
+          "name": "POST /api/v1/employees — valid",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Jane Smith\",\n  \"department\": \"Engineering\",\n  \"email\": \"jane.smith@company.com\"\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/employees",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "employees"]
+            }
+          }
+        },
+        {
+          "name": "POST /api/v1/employees — 400 missing name",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"department\": \"Engineering\",\n  \"email\": \"noname@company.com\"\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/employees",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "employees"]
+            }
+          }
+        },
+        {
+          "name": "POST /api/v1/employees — 400 empty body",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/employees",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "employees"]
+            }
+          }
+        },
+        {
+          "name": "PUT /api/v1/employees/:id — valid partial update",
+          "request": {
+            "method": "PUT",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"department\": \"Operations\"\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/employees/1",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "employees", "1"]
+            }
+          }
+        },
+        {
+          "name": "PUT /api/v1/employees/:id — 404 not found",
+          "request": {
+            "method": "PUT",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"department\": \"Operations\"\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/employees/999999",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "employees", "999999"]
+            }
+          }
+        },
+        {
+          "name": "DELETE /api/v1/employees/:id — 204 soft delete",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/employees/1",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "employees", "1"]
+            }
+          }
+        },
+        {
+          "name": "DELETE /api/v1/employees/:id — 404 not found",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/employees/999999",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "employees", "999999"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Assignments",
+      "item": [
+        {
+          "name": "GET /api/v1/assignments",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/assignments?page=1&limit=20",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "assignments"],
+              "query": [
+                { "key": "page", "value": "1" },
+                { "key": "limit", "value": "20" }
+              ]
+            }
+          }
+        },
+        {
+          "name": "POST /api/v1/assignments — valid",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"asset_id\": 4,\n  \"employee_id\": 1,\n  \"assigned_date\": \"2026-08-22\"\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/assignments",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "assignments"]
+            }
+          }
+        },
+        {
+          "name": "POST /api/v1/assignments — 400 missing asset_id",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"employee_id\": 1,\n  \"assigned_date\": \"2026-08-22\"\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/assignments",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "assignments"]
+            }
+          }
+        },
+        {
+          "name": "POST /api/v1/assignments — 404 asset does not exist",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"asset_id\": 999999,\n  \"employee_id\": 1,\n  \"assigned_date\": \"2026-08-22\"\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/assignments",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "assignments"]
+            }
+          }
+        },
+        {
+          "name": "DELETE /api/v1/assignments/:id — 204 soft delete",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/assignments/1",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "assignments", "1"]
+            }
+          }
+        },
+        {
+          "name": "DELETE /api/v1/assignments/:id — 404 not found",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/assignments/999999",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "assignments", "999999"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Error Cases",
+      "item": [
+        {
+          "name": "GET unknown route — 404 RFC 7807",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/does-not-exist",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "does-not-exist"]
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

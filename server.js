@@ -1,137 +1,83 @@
-// server.js - Node.js HTTP server
+// server.js - startup, env validation, graceful shutdown
+require("dotenv").config();
+const { z } = require("zod");
 
-const http = require("http");
+// -- Environment validation ---------------------------------
+const envSchema = z.object({
+  DB_SERVER: z.string().min(1, "DB_SERVER is required"),
+  DB_NAME: z.string().min(1, "DB_NAME is required"),
+  DB_USER: z.string().min(1, "DB_USER is required"),
+  DB_PASSWORD: z.string().min(1, "DB_PASSWORD is required"),
+  DB_PORT: z.string().min(1, "DB_PORT is required"),
+  PORT: z.string().optional().default("3000"),
+  NODE_ENV: z
+    .enum(["development", "production", "test"])
+    .optional()
+    .default("development"),
+  LOG_LEVEL: z
+    .enum(["trace", "debug", "info", "warn", "error", "silent"])
+    .optional()
+    .default("info"),
+  CORS_ORIGIN: z.string().optional(),
+});
+
+const envResult = envSchema.safeParse(process.env);
+
+if (!envResult.success) {
+  console.error("STARTUP FAILED - missing or invalid environment variables");
+  envResult.error.issues.forEach((issue) => {
+    console.error(`  ${issue.path.join(".")}: ${issue.message}`);
+  });
+  process.exit(1);
+}
+
+const PORT = Number(process.env.PORT || 3000);
+
+// -- Imports ---------------------------------------------------------------
+const app = require("./app");
 const { getPool, closePool } = require("./src/db");
-const PORT = 3000;
+const { logger } = require("./src/middleware/requestLogger");
 
-const fs = require("fs").promises;
-const path = require("path");
+// -- Global Process Handlers -----------------------------------------------
+process.on("unhandledRejection", (reason) => {
+  logger.error({ reason }, "Unhandled promise rejection - exiting");
+  process.exit(1);
+});
 
-const PUBLIC_DIR = path.join(__dirname, "public");
-const MIME_TYPES = {
-  ".html": "text/html; charset=utf-8",
-  ".css": "text/css; charset=utf-8",
-  ".js": "text/javascript; charset=utf-8",
-  ".json": "application/json; charset=utf-8",
-  ".ico": "image/x-icon",
-};
+process.on("uncaughtException", (err) => {
+  logger.error({ err }, "Uncaught exception - exiting");
+  process.exit(1);
+});
 
-async function handleGetAssets(req, res) {
+// -- Startup ---------------------------------------------------------------
+async function start() {
   try {
-    const pool = await getPool();
-    const result = await pool
-      .request()
-      .query(
-        `select id, name, type, serial_number, purchase_date, cost, status from dbo.assets order by name;`,
+    await getPool();
+    logger.info("Database pool connected.");
+
+    const httpServer = app.listen(PORT, () => {
+      logger.info(
+        { port: PORT, env: process.env.NODE_ENV },
+        "Server listening",
       );
+    });
 
-    res.writeHead(200, { "Content-Type": "application/json; charset=utf-8" });
-    res.end(JSON.stringify(result.recordset));
-  } catch (error) {
-    console.error("GET /api/assets failed:", error);
-    res.writeHead(500, { "Content-Type": "application/json; charset=utf-8" });
-    res.end(JSON.stringify({ error: "Internal server error" }));
-  }
-}
-
-async function handleGetAssetById(req, res, id) {
-  const assetId = Number.parseInt(id, 10);
-
-  if (!Number.isInteger(assetId) || assetId < 1) {
-    res.writeHead(400, { "Content-Type": "application/json; charset=utf-8" });
-    res.end(JSON.stringify({ error: "Invalid asset id." }));
-    return;
-  }
-
-  try {
-    const pool = await getPool();
-    const result = await pool.request().input("id", assetId).query(`
-      select id, name, type, serial_number, purchase_date, cost, status from dbo.assets where id = @id
-      `);
-
-    if (result.recordset.length === 0) {
-      res.writeHead(404, { "Conent-Type": "application/json; charset=utf-8" });
-      res.end(JSON.stringify({ error: "Asset not found." }));
-      return;
+    // -- Graceful Shutdown --------------------------------------------------
+    async function shutdown(signal) {
+      logger.info({ signal }, "Shutdown signal received.");
+      httpServer.close(async () => {
+        await closePool();
+        logger.info("Graceful shutdown complete");
+        process.exit(0);
+      });
     }
 
-    res.writeHead(200, { "Content-Type": "application/json; charset=utf-8" });
-    res.end(JSON.stringify(result.recordset[0]));
+    process.on("SIGTERM", () => shutdown("SIGTERM"));
+    process.on("SIGINT", () => shutdown("SIGINT"));
   } catch (error) {
-    console.error("GET /api/assets/:id failed:", error);
-    res.writeHead(500, { "Content-Type": "application/json; charset=utf-8" });
-    res.end(JSON.stringify({ error: "Internal server error." }));
+    logger.error({ error }, "Failed to start server");
+    process.exit(1);
   }
 }
 
-async function handleStatic(req, res, pathname) {
-  // Default "/" to index.html
-  const safeSuffix = pathname === "/" ? "/index.html" : pathname;
-
-  // Resolve request path inside public/ and verify that it stays on the path
-  const filePath = path.join(PUBLIC_DIR, safeSuffix);
-
-  if (!filePath.startsWith(PUBLIC_DIR)) {
-    res.writeHead(403, { "Content-Type": "text/plain; charset=utf-8" });
-    res.end("Forbidden");
-    return;
-  }
-
-  try {
-    const data = await fs.readFile(filePath);
-    const ext = path.extname(filePath).toLowerCase();
-    const contentType = MIME_TYPES[ext] || "application/octet-stream";
-
-    res.writeHead(200, { "Content-Type": contentType });
-    res.end(data);
-  } catch (error) {
-    if (error.code === "ENOENT") {
-      res.writeHead(404, { "Content-Type": "text/plain; charset=utf-8" });
-      res.end("Internal server error");
-    } else {
-      console.error("Static file error:", error);
-      res.writeHead(500, { "Content-Type": "text/plain; charset=utf-8" });
-      res.end("Internal server error");
-    }
-  }
-}
-
-function handleNotFound(req, res) {
-  res.writeHead(404, { "Content-Type": "application/json; charset=utf-8" });
-  res.end(JSON.stringify({ error: "URI Not found." }));
-}
-
-const server = http.createServer((req, res) => {
-  console.log(`${req.method} ${req.url}`);
-
-  const url = new URL(req.url, `http://localhost:${PORT}`);
-  const path = url.pathname;
-
-  if (req.method === "GET" && path === "/api/assets") {
-    return handleGetAssets(req, res);
-  }
-
-  const assetIdMatch = path.match(/^\/api\/assets\/(\d+)$/);
-
-  if (req.method === "GET" && assetIdMatch) {
-    return handleGetAssetById(req, res, assetIdMatch[1]);
-  }
-
-  if (req.method === "GET") {
-    return handleStatic(req, res, path);
-  }
-
-  return handleNotFound(req, res);
-});
-
-server.listen(PORT, () => {
-  console.log(`Server running at http://localhost:${PORT}`);
-});
-
-// -- Graceful shutdown
-
-process.on("SIGINT", async () => {
-  console.log("\nShutting down: closing DB pool...");
-  await closePool();
-  process.exit(0);
-});
+start();
