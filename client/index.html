@@ -1,0 +1,350 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content="Manage organizational assets" />
+    <title>Ledger — Asset Management</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Space+Grotesk:wght@600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="./css/app.css" />
+
+    <script>
+      (() => {
+        const saved = localStorage.getItem("theme");
+        const preferred = matchMedia("(prefers-color-scheme: dark)").matches
+          ? "dark"
+          : "light";
+        document.documentElement.dataset.theme = saved || preferred;
+      })();
+    </script>
+  </head>
+
+  <body class="min-h-screen bg-canvas text-ink antialiased">
+    <a class="skip-link" href="#main-content">Skip to asset table</a>
+
+    <header class="border-b border-line bg-surface" role="banner">
+      <div
+        class="mx-auto flex max-w-[90rem] items-center justify-between gap-4 px-4 py-4 sm:px-6 lg:px-8"
+      >
+        <div class="min-w-0">
+          <p
+            class="font-display text-xs font-bold uppercase tracking-widest text-accent"
+          >
+            Operations
+          </p>
+          <h1 class="truncate font-display text-2xl font-bold">
+            Ledger Asset Management
+          </h1>
+        </div>
+        <div class="flex shrink-0 items-center gap-2">
+          <button
+            id="theme-toggle"
+            class="button-secondary"
+            type="button"
+            aria-pressed="false"
+          >
+            <span aria-hidden="true">◐</span>
+            <span class="hidden sm:inline">Theme</span>
+          </button>
+          <button id="add-asset" class="button-primary" type="button">
+            <span aria-hidden="true">+</span>
+            Add asset
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <main
+      id="main-content"
+      class="mx-auto max-w-[90rem] px-4 py-6 sm:px-6 lg:px-8"
+      tabindex="-1"
+    >
+      <section aria-labelledby="inventory-heading">
+        <div class="mb-5 flex flex-wrap items-end justify-between gap-3">
+          <div>
+            <h2 id="inventory-heading" class="font-display text-xl font-bold">
+              Inventory
+            </h2>
+            <p class="mt-1 text-sm text-muted">
+              Search, maintain, and audit physical assets.
+            </p>
+          </div>
+          <p
+            id="result-summary"
+            class="text-sm font-bold"
+            role="status"
+            aria-live="polite"
+          >
+            Waiting for data
+          </p>
+        </div>
+
+        <form id="filters" class="filter-bar" role="search">
+          <div class="min-w-[14rem] flex-1">
+            <label class="field-label" for="search">Search assets</label>
+            <input
+              id="search"
+              class="field-control"
+              name="search"
+              type="search"
+              maxlength="100"
+              autocomplete="off"
+              placeholder="Name or serial number"
+            />
+          </div>
+
+          <div class="min-w-40">
+            <label class="field-label" for="type-filter">Type</label>
+            <select id="type-filter" class="field-control" name="type">
+              <option value="">All types</option>
+              <option value="laptop">Laptop</option>
+              <option value="monitor">Monitor</option>
+              <option value="phone">Phone</option>
+              <option value="peripheral">Peripheral</option>
+            </select>
+          </div>
+
+          <div class="min-w-40">
+            <label class="field-label" for="status-filter">Status</label>
+            <select id="status-filter" class="field-control" name="status">
+              <option value="">All statuses</option>
+              <option value="active">Active</option>
+              <option value="under_repair">Under repair</option>
+              <option value="retired">Retired</option>
+            </select>
+          </div>
+
+          <button id="clear-filters" class="button-secondary" type="reset">
+            Clear
+          </button>
+        </form>
+
+        <div
+          id="request-status"
+          class="status-panel"
+          role="status"
+          aria-live="polite"
+          hidden
+        ></div>
+
+        <div class="table-frame" aria-busy="false">
+          <table class="asset-table">
+            <caption class="sr-only">
+              Assets returned by the current search and filters
+            </caption>
+            <thead>
+              <tr>
+                <th scope="col">
+                  <button
+                    class="sort-button"
+                    type="button"
+                    data-sort="name"
+                    aria-sort="ascending"
+                  >
+                    Name
+                  </button>
+                </th>
+                <th scope="col">
+                  <button class="sort-button" type="button" data-sort="type">
+                    Type
+                  </button>
+                </th>
+                <th scope="col">Serial</th>
+                <th scope="col">
+                  <button class="sort-button" type="button" data-sort="cost">
+                    Cost
+                  </button>
+                </th>
+                <th scope="col">
+                  <button
+                    class="sort-button"
+                    type="button"
+                    data-sort="purchase_date"
+                  >
+                    Purchased
+                  </button>
+                </th>
+                <th scope="col">
+                  <button class="sort-button" type="button" data-sort="status">
+                    Status
+                  </button>
+                </th>
+                <th scope="col"><span class="sr-only">Actions</span></th>
+              </tr>
+            </thead>
+            <tbody id="asset-rows"></tbody>
+          </table>
+        </div>
+
+        <nav class="pagination" aria-label="Asset result pages">
+          <button
+            id="previous-page"
+            class="button-secondary"
+            type="button"
+            disabled
+          >
+            Previous
+          </button>
+          <p id="page-summary" class="text-sm font-bold" aria-live="polite">
+            Page 1 of 1
+          </p>
+          <button
+            id="next-page"
+            class="button-secondary"
+            type="button"
+            disabled
+          >
+            Next
+          </button>
+          <label
+            class="ml-auto flex items-center gap-2 text-sm font-bold"
+            for="page-size"
+          >
+            Per page
+            <select id="page-size" class="field-control w-20" name="limit">
+              <option value="10" selected>10</option>
+              <option value="20">20</option>
+              <option value="50">50</option>
+            </select>
+          </label>
+        </nav>
+      </section>
+    </main>
+
+    <dialog
+      id="asset-dialog"
+      class="asset-dialog"
+      aria-labelledby="dialog-title"
+    >
+      <form id="asset-form" method="dialog" novalidate>
+        <div class="dialog-header">
+          <div>
+            <p
+              id="dialog-kicker"
+              class="text-xs font-bold uppercase tracking-widest text-accent"
+            >
+              Asset record
+            </p>
+            <h2 id="dialog-title" class="font-display text-xl font-bold">
+              Add asset
+            </h2>
+          </div>
+          <button
+            id="close-dialog"
+            class="icon-button"
+            type="button"
+            aria-label="Close dialog"
+          >
+            ×
+          </button>
+        </div>
+
+        <div
+          id="form-errors"
+          class="error-summary"
+          role="alert"
+          tabindex="-1"
+          hidden
+        ></div>
+
+        <div class="grid gap-4 sm:grid-cols-2">
+          <div class="sm:col-span-2">
+            <label class="field-label" for="asset-name"
+              >Name <span aria-hidden="true">*</span></label
+            >
+            <input
+              id="asset-name"
+              class="field-control"
+              name="name"
+              required
+              maxlength="100"
+            />
+          </div>
+          <div>
+            <label class="field-label" for="asset-type"
+              >Type <span aria-hidden="true">*</span></label
+            >
+            <select id="asset-type" class="field-control" name="type" required>
+              <option value="">Choose a type</option>
+              <option value="laptop">Laptop</option>
+              <option value="monitor">Monitor</option>
+              <option value="phone">Phone</option>
+              <option value="peripheral">Peripheral</option>
+            </select>
+          </div>
+          <div>
+            <label class="field-label" for="asset-status">Status</label>
+            <select id="asset-status" class="field-control" name="status">
+              <option value="active">Active</option>
+              <option value="under_repair">Under repair</option>
+              <option value="retired">Retired</option>
+            </select>
+          </div>
+          <div>
+            <label class="field-label" for="asset-serial">Serial number</label>
+            <input
+              id="asset-serial"
+              class="field-control"
+              name="serial_number"
+              maxlength="100"
+            />
+          </div>
+          <div>
+            <label class="field-label" for="asset-cost">Cost</label>
+            <input
+              id="asset-cost"
+              class="field-control"
+              name="cost"
+              type="number"
+              min="0.01"
+              step="0.01"
+              inputmode="decimal"
+            />
+          </div>
+          <div>
+            <label class="field-label" for="asset-date">Purchase date</label>
+            <input
+              id="asset-date"
+              class="field-control"
+              name="purchase_date"
+              type="date"
+            />
+          </div>
+        </div>
+
+        <div class="dialog-actions">
+          <button
+            id="delete-asset"
+            class="button-danger mr-auto"
+            type="button"
+            hidden
+          >
+            Delete
+          </button>
+          <button id="cancel-dialog" class="button-secondary" type="button">
+            Cancel
+          </button>
+          <button id="save-asset" class="button-primary" type="submit">
+            Save asset
+          </button>
+        </div>
+      </form>
+    </dialog>
+
+    <div
+      id="toast-region"
+      class="toast-region"
+      role="status"
+      aria-live="polite"
+      aria-atomic="true"
+    ></div>
+
+    <script type="module" src="./js/app.js"></script>
+  </body>
+</html>
