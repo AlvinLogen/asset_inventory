@@ -5,7 +5,7 @@
       "type": "node",
       "request": "launch",
       "name": "Debug: list-assets (available)",
-      "program": "${workspaceFolder}/src/list-assets.js",
+      "program": "${workspaceFolder}/server/src/list-assets.js",
       "args": ["available"],
       "envFile": "${workspaceFolder}/.env",
       "console": "integratedTerminal"
@@ -14,7 +14,7 @@
       "type": "node",
       "request": "launch",
       "name": "Debug: list-assets (assigned)",
-      "program": "${workspaceFolder}/src/list-assets.js",
+      "program": "${workspaceFolder}/server/src/list-assets.js",
       "args": ["assigned"],
       "envFile": "${workspaceFolder}/.env",
       "console": "integratedTerminal"
@@ -23,7 +23,7 @@
       "type": "node",
       "request": "launch",
       "name": "Debug: assign-asset (asset 1 -> employee 1)",
-      "program": "${workspaceFolder}/src/assign-asset.js",
+      "program": "${workspaceFolder}/server/src/assign-asset.js",
       "args": ["1", "1"],
       "envFile": "${workspaceFolder}/.env",
       "console": "integratedTerminal"
