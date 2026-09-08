@@ -46,6 +46,73 @@ describe("GET /api/v1/assets", () => {
     const res = await request(app).get("/api/v1/assets?limit=999");
     expect(res.body.meta.limit).toBe(100);
   });
+
+  test("returns bounded pagination metadata", async () => {
+    const response = await request(app)
+      .get("/api/v1/assets?page=1&limit=2&sort=name&direction=asc")
+      .expect(200);
+
+    expect(response.body.data.length).toBeLessThanOrEqual(2);
+    expect(response.body.meta).toEqual(
+      expect.objectContaining({
+        page: 1,
+        limit: 2,
+        total: expect.any(Number),
+        totalPages: expect.any(Number),
+        hasPrevious: false,
+        hasNext: expect.any(Boolean),
+      }),
+    );
+
+    const names = response.body.data.map((asset) => asset.name);
+    expect(names).toEqual([...names].sort((a, b) => a.localeCompare(b)));
+  });
+
+  test("combines literal search and status filters", async () => {
+    const response = await request(app)
+      .get("/api/v1/assets?search=%25&status=active&limit=10")
+      .expect(200);
+
+    expect(response.body.data).toEqual(expect.any(Array));
+    expect(response.body.data.every((asset) => asset.status === "active")).toBe(
+      true,
+    );
+  });
+
+  test.each([
+    ["sort=deleted_at", "sort"],
+    ["direction=sideways", "direction"],
+    ["page=0", "page"],
+    ["limit=5000", "limit"],
+    ["unknown=value", "query"],
+  ])("rejects invalid query %s as RFC 7807", async (query, expectedField) => {
+    const response = await request(app)
+      .get(`/api/v1/assets?${query}`)
+      .expect("Content-Type", /json/)
+      .expect(400);
+
+    expect(response.body).toEqual(
+      expect.objectContaining({
+        type: expect.stringContaining("validation-error"),
+        title: "Validation Error",
+        status: 400,
+        detail: expect.stringContaining(expectedField),
+        instance: expect.stringContaining("/api/v1/assets"),
+      }),
+    );
+  });
+
+  test("exposes the allowed client origin and request id", async () => {
+    const response = await request(app)
+      .get("/api/v1/assets?limit=1")
+      .set("Origin", "http://127.0.0.1:5500")
+      .expect(200);
+
+    expect(response.headers["access-control-allow-origin"]).toBe(
+      "http://127.0.0.1:5500",
+    );
+    expect(response.headers["x-request-id"]).toBeTruthy();
+  });
 });
 
 describe("GET /api/v1/assets/:id", () => {

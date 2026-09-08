@@ -89,34 +89,102 @@
         "operationId": "listAssets",
         "parameters": [
           {
-            "name": "page",
             "in": "query",
-            "schema": { "type": "integer", "default": 1 }
+            "name": "search",
+            "schema": { "type": "string", "maxLength": 200 },
+            "description": "Literal substring matched against name and serial_number"
           },
           {
-            "name": "limit",
             "in": "query",
-            "schema": { "type": "integer", "default": 20, "maximum": 100 }
+            "name": "type",
+            "schema": { "type": "string", "maxLength": 100 }
+          },
+          {
+            "in": "query",
+            "name": "status",
+            "schema": {
+              "type": "string",
+              "enum": ["active", "retired", "under_repair"]
+            }
+          },
+          {
+            "in": "query",
+            "name": "sort",
+            "schema": {
+              "type": "string",
+              "enum": ["name", "type", "cost", "purchase_date", "status"],
+              "default": "name"
+            }
+          },
+          {
+            "in": "query",
+            "name": "direction",
+            "schema": {
+              "type": "string",
+              "enum": ["asc", "desc"],
+              "default": "asc"
+            }
+          },
+          {
+            "in": "query",
+            "name": "page",
+            "schema": { "type": "integer", "minimum": 1, "default": 1 }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 50,
+              "default": 10
+            }
           }
         ],
         "responses": {
           "200": {
-            "description": "Paginated list of assets",
+            "description": "A bounded page of assets",
             "content": {
               "application/json": {
                 "schema": {
                   "type": "object",
+                  "required": ["data", "meta"],
                   "properties": {
                     "data": {
                       "type": "array",
                       "items": { "$ref": "#/components/schemas/Asset" }
                     },
-                    "meta": { "$ref": "#/components/schemas/Meta" }
+                    "meta": {
+                      "type": "object",
+                      "required": [
+                        "total",
+                        "page",
+                        "limit",
+                        "totalPages",
+                        "hasPrevious",
+                        "hasNext"
+                      ],
+                      "properties": {
+                        "total": { "type": "integer", "minimum": 0 },
+                        "page": { "type": "integer", "minimum": 1 },
+                        "limit": {
+                          "type": "integer",
+                          "minimum": 1,
+                          "maximum": 50
+                        },
+                        "totalPages": { "type": "integer", "minimum": 1 },
+                        "hasPrevious": { "type": "boolean" },
+                        "hasNext": { "type": "boolean" }
+                      }
+                    }
                   }
                 }
               }
             }
-          }
+          },
+          "400": { "$ref": "#/components/responses/ValidationProblem" },
+          "429": { "$ref": "#/components/responses/RateLimitProblem" },
+          "500": { "$ref": "#/components/responses/InternalProblem" }
         }
       },
       "post": {
